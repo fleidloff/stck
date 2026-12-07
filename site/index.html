@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&amp;P 500 band signal</title>
+<meta name="description" content="Daily ON/OFF signal for a 50/50 S&P 500 core plus 2x leg, switched by the S&P 500 Total Return index against its 200-day average.">
+<style>
+  :root { color-scheme: light dark; --fg: #1b1d21; --muted: #5d636c; --bg: #fbfaf7; --card: #fff; --line: #dcd9d2; --on: #1f7a3a; --off: #a13a1f; --warn: #8a5a00; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #e9e7e2; --muted: #a3a7ad; --bg: #15171a; --card: #1d2024; --line: #33373d; --on: #6fcf8a; --off: #f08a6c; --warn: #e6b450; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.2rem; margin: 2.5rem 0 .75rem; }
+  p, li { max-width: 40rem; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; }
+  .state { font-size: 2.5rem; font-weight: 700; letter-spacing: .02em; line-height: 1; }
+  .state.ON { color: var(--on); } .state.OFF { color: var(--off); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; margin: 1rem 0 0; }
+  dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .todo { margin-top: 1rem; border-left: 4px solid var(--line); padding: .5rem 0 .5rem 1rem; }
+  .todo.flip { border-color: var(--warn); }
+  .todo strong { display: block; }
+  .warn { color: var(--warn); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { font-size: .95em; }
+  a { color: inherit; }
+  @media (max-width: 30rem) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: .5rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>S&amp;P 500 band signal</h1>
+  <p class="muted">One fixed rule, checked every US trading evening. Not financial advice.</p>
+
+  <section aria-labelledby="today">
+    <h2 id="today">Today's signal</h2>
+    <div class="card" id="signal" aria-live="polite"><p>Loading…</p></div>
+  </section>
+
+  <section aria-labelledby="how">
+    <h2 id="how">How the strategy works</h2>
+    <p>Half of the money sits in a normal S&amp;P 500 fund and stays there. The other half goes into a fund that moves twice as much as the S&amp;P 500, but only while the market is in an uptrend. In a downtrend that half waits in cash.</p>
+    <p>The trend test uses the S&amp;P 500 Total Return index (<code>^SP500TR</code>, in US dollars, dividends included). Each evening its close is compared with the average of its last 200 closes:</p>
+    <ul>
+      <li>Close more than 2&nbsp;% above the average: the signal turns <strong>ON</strong>. Buy the 2x fund.</li>
+      <li>Close more than 2&nbsp;% below the average: the signal turns <strong>OFF</strong>. Sell the 2x fund.</li>
+      <li>Anything in between: nothing changes. This gap stops the signal from flipping back and forth when the market moves sideways.</li>
+    </ul>
+    <p>Why: a 2x fund earns more in long rises, but it can lose 80&nbsp;% or more in a crash. Most big crashes start below the 200-day average, so the rule usually steps out early. The normal half keeps the plan invested when the rule is wrong.</p>
+    <p>What it costs: the signal flips about twice a year, so expect about 2 to 3 orders a year. It also lags. After a quick dip and recovery it can sell low and buy back higher.</p>
+    <h3>Placing the orders</h3>
+    <ul>
+      <li>Read the signal in the evening, after the US close.</li>
+      <li>Place orders the next morning on Tradegate, 9:15–10:00, valid for the day, whole shares only.</li>
+      <li>Buy limit: last price + 0.5&nbsp;%. Sell limit: last price − 0.5&nbsp;%. No stop-loss, no profit target.</li>
+      <li>Not filled? Place it again the next morning. If the signal turned back in the meantime, cancel instead.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="etfs">
+    <h2 id="etfs">The two ETFs</h2>
+    <table>
+      <thead><tr><th scope="col">Role</th><th scope="col">ETF</th><th scope="col">Rule</th></tr></thead>
+      <tbody>
+        <tr><td>Core, 50&nbsp;%</td><td>iShares Core S&amp;P 500 UCITS ETF Acc<br><span class="muted">SXR8 · IE00B5BMR087</span></td><td>Never sold by the rule.</td></tr>
+        <tr><td>2x leg, 50&nbsp;%</td><td>Xtrackers S&amp;P 500 2x Leveraged Daily Swap UCITS ETF 1C<br><span class="muted">DBPG · LU0411078552</span></td><td>Held only while the signal is ON.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted">When the signal turns ON, adjust the core only if it is 500&nbsp;€ or more away from half of the total.</p>
+  </section>
+
+  <section aria-labelledby="risks">
+    <h2 id="risks">Risks</h2>
+    <ul>
+      <li>The 2x fund resets every day. In a choppy market it loses value even if the index ends flat.</li>
+      <li>The 2x fund uses swaps, so it depends on a bank counterparty.</li>
+      <li>The rule was chosen with hindsight on 2008, 2020 and 2022. In past tests it fell up to about 40&nbsp;%. A worse fall is possible.</li>
+      <li>Taxes are ignored. This page shows a rule, not advice for your situation.</li>
+    </ul>
+    <p class="muted">Data: Yahoo Finance, updated each weekday evening by a GitHub Action. <a href="signal.json">signal.json</a></p>
+  </section>
+</main>
+<script>
+const fmt = (n, d = 2) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const box = document.getElementById("signal");
+
+function todo(s) {
+  if (!s.flipped) return `<div class="todo"><strong>Tomorrow morning: no action.</strong>The signal stays ${s.state}.</div>`;
+  if (s.state === "ON") return `<div class="todo flip"><strong>Tomorrow morning: the signal flipped to ON.</strong>Buy DBPG (LU0411078552) for half of the total value. Day limit: last price + 0.5&nbsp;%, whole shares, Tradegate 9:15–10:00. Trade SXR8 only if it is 500&nbsp;€ or more away from the other half.</div>`;
+  return `<div class="todo flip"><strong>Tomorrow morning: the signal flipped to OFF.</strong>Sell all DBPG (LU0411078552). Day limit: last price − 0.5&nbsp;%, Tradegate 9:15–10:00. Keep the cash. Keep SXR8.</div>`;
+}
+
+fetch("signal.json", { cache: "no-store" })
+  .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((s) => {
+    const ageDays = (Date.now() - Date.parse(s.date + "T21:00:00Z")) / 86400000;
+    const stale = ageDays > 4 ? `<p class="warn">This close is ${Math.floor(ageDays)} days old. The daily update may have failed. Do not trade on it.</p>` : "";
+    const dist = s.nextFlip.distancePct;
+    box.innerHTML = `${stale}
+      <div class="state ${esc(s.state)}">${esc(s.state)}</div>
+      <p class="muted" style="margin:.4rem 0 0">since ${esc(s.since)} · close of ${esc(s.date)}</p>
+      <dl>
+        <dt>^SP500TR close</dt><dd>${fmt(s.close)}</dd>
+        <dt>200-day average</dt><dd>${fmt(s.sma200)}</dd>
+        <dt>Ratio</dt><dd>${fmt(s.ratio, 4)}</dd>
+        <dt>ON line (1.02 ×)</dt><dd>${fmt(s.onLine)}</dd>
+        <dt>OFF line (0.98 ×)</dt><dd>${fmt(s.offLine)}</dd>
+        <dt>Next flip</dt><dd>${esc(s.nextFlip.to)} if the close goes ${dist >= 0 ? "up" : "down"} ${fmt(Math.abs(dist))}&nbsp;% to ${fmt(s.nextFlip.line)}</dd>
+      </dl>
+      ${todo(s)}`;
+  })
+  .catch(() => { box.innerHTML = `<p class="warn">The signal could not be loaded. Do not trade on old data.</p>`; });
+</script>
+</body>
+</html>

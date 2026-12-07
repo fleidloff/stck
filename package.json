@@ -1,0 +1,10 @@
+{
+  "name": "stck",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node signal.ts",
+    "test": "node --test"
+  }
+}
